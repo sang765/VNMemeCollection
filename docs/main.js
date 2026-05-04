@@ -115,8 +115,8 @@ function updateUIElements() {
     if (loadingData) loadingData.textContent = translate('loadingData');
     
     // Update ARIA labels
-    const closeBtn = document.querySelector('.close');
-    if (closeBtn) closeBtn.setAttribute('aria-label', translate('close'));
+    const closeBtns = document.querySelectorAll('.close');
+    closeBtns.forEach(btn => btn.setAttribute('aria-label', translate('close')));
     
     const prevBtn = document.getElementById('prev-btn');
     if (prevBtn) prevBtn.setAttribute('aria-label', translate('previous'));
@@ -204,7 +204,7 @@ function setupEventListeners() {
     
     searchInput.addEventListener('input', e => {
         const searchTerm = e.target.value.toLowerCase();
-        clearSearch.style.display = searchTerm ? 'block' : 'none';
+        clearSearch.style.display = searchTerm ? 'flex' : 'none';
         
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(() => filterMediaItems(searchTerm), 300);
@@ -439,10 +439,10 @@ function createMediaElement(type, filename) {
             img.src = `${CONFIG.BASE_URL}/videos/${encodeURIComponent(thumbnailName)}.png`;
             img.onerror = () => {
                 img.style.display = 'none';
-                const iconDiv = document.createElement('div');
-                iconDiv.className = 'video-icon';
-                iconDiv.innerHTML = '▶';
-                thumbnailDiv.appendChild(iconDiv);
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'material-symbols-outlined video-icon';
+                iconSpan.textContent = 'play_circle';
+                thumbnailDiv.appendChild(iconSpan);
             };
         };
         
@@ -536,7 +536,7 @@ function openPreview(type, filename) {
         container.appendChild(videoContainer);
     }
     
-    modal.style.display = 'block';
+    modal.showModal();
     document.body.style.overflow = 'hidden';
     
     pauseAllGIFs();
@@ -575,7 +575,7 @@ function showNextItem() {
 
 function closePreview() {
     const modal = document.getElementById('preview-modal');
-    modal.style.display = 'none';
+    modal.close();
     document.body.style.overflow = '';
     
     const video = document.querySelector('#preview-container video');
@@ -587,7 +587,7 @@ function closePreview() {
 function handleGlobalKeyPress(e) {
     const modal = document.getElementById('preview-modal');
     
-    if (modal.style.display === 'block') {
+    if (modal.open) {
         if (e.key === 'Escape') closePreview();
         else if (e.key === 'ArrowLeft') showPrevItem();
         else if (e.key === 'ArrowRight') showNextItem();
@@ -734,11 +734,11 @@ function toggleCategory(type, animate = true) {
     
     if (content.style.display === 'none' || !content.style.display) {
         content.style.display = 'grid';
-        icon.textContent = '▼';
+        icon.textContent = 'expand_less';
         if (animate) content.style.animation = 'fadeIn 0.3s ease-out';
     } else {
         content.style.display = 'none';
-        icon.textContent = '►';
+        icon.textContent = 'expand_more';
     }
 }
 
@@ -808,7 +808,8 @@ function toggleDarkMode() {
 
 function updateThemeButton(theme) {
     const button = document.getElementById('toggle-dark-mode');
-    button.textContent = theme === 'dark' ? '☀️' : '🌙';
+    const icon = button.querySelector('.material-symbols-outlined');
+    icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
 }
 
 function showToast(message, type = 'success') {
@@ -861,7 +862,7 @@ async function showDownloadAllModal() {
         });
 
         document.getElementById('download-all-message').textContent = message;
-        document.getElementById('download-all-modal').style.display = 'block';
+        document.getElementById('download-all-modal').showModal();
         document.body.style.overflow = 'hidden';
 
         // Update button text
@@ -875,7 +876,7 @@ async function showDownloadAllModal() {
 }
 
 function closeDownloadAllModal() {
-    document.getElementById('download-all-modal').style.display = 'none';
+    document.getElementById('download-all-modal').close();
     document.body.style.overflow = '';
     hideDownloadProgress();
 }
