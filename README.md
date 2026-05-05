@@ -30,3 +30,4 @@ Repository này chứa bộ sưu tập meme cá nhân, bao gồm cả ảnh và 
 ## Triển khai
 
 Trang web được tự động triển khai lên GitHub Pages khi có thay đổi trên nhánh main.
+
